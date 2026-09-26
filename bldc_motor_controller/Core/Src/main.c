@@ -56,6 +56,44 @@ TIM_HandleTypeDef htim4;
 
 /* USER CODE BEGIN PV */
 
+uint8_t deviceState;
+uint32_t deviceError;
+
+CANDevice_t BLDC_CANDevice = {
+		.peripheralDomain = 0,
+		.powerDomain = 0,
+		.motorDomain = 1,
+		.deviceUUID = CAN_UUID_BLDC_FOREARM //using forearm for testing
+};
+
+
+// I instantiate this as an imaginary target for sending CAN messages to TODO: figure out why??
+CANDevice_t targetCANDevice = {
+		.peripheralDomain = 0,
+		.powerDomain = 0,
+		.motorDomain = 0,
+		.deviceUUID = CAN_UUID_DEBUG2
+};
+
+CANDevice_t jetson = {
+		.peripheralDomain = 0,
+		.powerDomain = 0,
+		.motorDomain = 0,
+		.deviceUUID = CAN_UUID_JETSON
+};
+
+CANHandle_t CANHandle = &hfdcan1;
+uint32_t can_led_off_time = 0;
+
+CANPacket_t rxPacket;
+CANPacket_t txPacket;
+
+uint32_t heartbeatCounter;
+volatile CANPacket_t heartbeatPacket; //Must be separate packet because it is written during an interrupt.
+
+const char *fwName = "bldc";
+uint16_t revision = 1;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -118,16 +156,28 @@ int main(void)
   MX_ADC1_Init();
   MX_ADC4_Init();
   /* USER CODE BEGIN 2 */
-
+  CANInit(CANHandle, &BLDC_CANDevice);
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); //TODO: fix this later just putting for now
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    /* USER CODE END WHILE */
+
+      /* USER CODE END WHILE */
 	  // TODO: connect to CAN driver
-    /* USER CODE BEGIN 3 */
+      /* USER CODE BEGIN 3 */
+
+	  //keep track of last CAN packet to make LED blink when new packet in
+	  uint32_t current_tick = HAL_GetTick();
+
+	  if (can_led_off_time != 0) {
+		  if (current_tick >= can_led_off_time) {
+			  HAL_GPIO_WritePin(GPIOB, CAN_LED_Pin, GPIO_PIN_SET); //TODO: do we have a CAN LED on this board?
+			  can_led_off_time = 0;
+		  }
+	  } //TODO: do I just do CAN all in main and branch out from there..? feels wrong :p
   }
   /* USER CODE END 3 */
 }

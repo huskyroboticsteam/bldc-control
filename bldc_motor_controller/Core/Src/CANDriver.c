@@ -3,13 +3,17 @@
  *
  *  Created on: Sep 24, 2026
  *      Author: becca
+ *
+ *  Usage — This file receives and send messages to the Jetson via the CAN26 communication protocol
+ *
  */
 
-
+//includes (need to add CAN26 later)
 #include "CAN.h"
 
 //packet structure = Priority bit + (7 bit (Board + Device)) + Domain + DLC + (1 bit ACK + 7 bit command ID + 7 byte data)
 //       									^ UUID                                      ^data
+// more info found here: https://github.com/huskyroboticsteam/CAN26/wiki
 int ProcessCAN(CANPacket_t* receivedPacket, CANPacket_t* packetToSend) {
 
 	const uint8_t* data = CANGetDataConst(receivedPacket);
