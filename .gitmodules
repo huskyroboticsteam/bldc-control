@@ -1,0 +1,3 @@
+[submodule "bldc_motor_controller/Libraries/CAN26"]
+	path = bldc_motor_controller/Libraries/CAN26
+	url = https://github.com/huskyroboticsteam/CAN26.git

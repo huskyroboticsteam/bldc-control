@@ -9,7 +9,7 @@
  */
 
 //includes (need to add CAN26 later)
-#include "CAN.h"
+#include "CANDriver.h"
 
 //packet structure = Priority bit + (7 bit (Board + Device)) + Domain + DLC + (1 bit ACK + 7 bit command ID + 7 byte data)
 //       									^ UUID                                      ^data

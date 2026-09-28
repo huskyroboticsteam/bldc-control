@@ -1,3 +1,7 @@
+"./Core/Src/6xDriver.o"
+"./Core/Src/CANDriver.o"
+"./Core/Src/SPI_Driver.o"
+"./Core/Src/hallSensor.o"
 "./Core/Src/main.o"
 "./Core/Src/stm32g4xx_hal_msp.o"
 "./Core/Src/stm32g4xx_it.o"
@@ -28,3 +32,5 @@
 "./Drivers/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_uart.o"
 "./Drivers/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_uart_ex.o"
 "./Drivers/STM32G4xx_HAL_Driver/Src/stm32g4xx_ll_adc.o"
+"./Libraries/CAN26/CANPacket.o"
+"./Libraries/CAN26/Ports/PortSTM32g4xx.o"
