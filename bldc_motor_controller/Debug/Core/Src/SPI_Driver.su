@@ -1,0 +1,13 @@
+../Core/Src/SPI_Driver.c:25:20:cs_assert	16	static
+../Core/Src/SPI_Driver.c:31:20:cs_deassert	16	static
+../Core/Src/SPI_Driver.c:42:18:DRV8323_ReadReg	40	static
+../Core/Src/SPI_Driver.c:71:18:DRV8323_WriteReg	24	static
+../Core/Src/SPI_Driver.c:133:6:DRV8323_DefaultConfig	16	static
+../Core/Src/SPI_Driver.c:203:18:DRV8323_Init	24	static
+../Core/Src/SPI_Driver.c:271:18:DRV8323_ReadStatus	24	static
+../Core/Src/SPI_Driver.c:294:18:DRV8323_ClearFaults	24	static
+../Core/Src/SPI_Driver.c:314:6:DRV8323_Enable	16	static
+../Core/Src/SPI_Driver.c:320:6:DRV8323_Disable	16	static
+../Core/Src/SPI_Driver.c:356:18:DRV8323_SetPhaseMode	16	static
+../Core/Src/SPI_Driver.c:384:18:DRV8323_SetDeadTime	16	static
+../Core/Src/SPI_Driver.c:404:6:DRV8323_IsFaulted	16	static

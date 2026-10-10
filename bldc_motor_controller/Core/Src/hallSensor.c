@@ -11,7 +11,7 @@
 
 
 //TODO: make later also need to define a lot of the variables
-#include "hall_sensor.h"
+#include "hallSensor.h"
 
 //6 steps for 3 phases
 static const uint8_t hallToStep[8] =
@@ -33,16 +33,14 @@ static volatile uint8_t  lastStep      = 0;
 static volatile int8_t   direction     = 0;
 
 
-/**
-  * @brief: reads the hall state directly from the motor and bitshifts to fit 3 bit into 8 bit int
-  */
+// reads the hall state directly from the motor and bitshifts to fit 3 bit into 8 bit int
 uint8_t Hall_ReadRawState(void)
 {
-    uint8_t a = HAL_GPIO_ReadPin(HALL_A_PORT, HALL_A_PIN);
-    uint8_t b = HAL_GPIO_ReadPin(HALL_B_PORT, HALL_B_PIN);
-    uint8_t c = HAL_GPIO_ReadPin(HALL_C_PORT, HALL_C_PIN);
+    uint8_t a = HAL_GPIO_ReadPin(Hall_A_GPIO_Port, Hall_A_Pin);
+    uint8_t b = HAL_GPIO_ReadPin(Hall_B_GPIO_Port, Hall_B_Pin);
+    uint8_t c = HAL_GPIO_ReadPin(Hall_C_GPIO_Port, Hall_C_Pin);
 
-    return (c << 2) | (b << 1) | a; //map output to states 'xxxxxcba'
+    return (uint8_t)((c << 2) | (b << 1) | a); //map output to states 'xxxxxcba'
 }
 
 //maps hall sensor output to step config (can be changed since not all motors output hall readings in the same order
@@ -55,7 +53,7 @@ uint8_t Hall_GetStep(void)
 uint8_t Hall_IsFault(void)
 {
     uint8_t s = Hall_ReadRawState();
-    return (s == 0 || s == 7);
+    return (s == 0U || s == 7U);
 }
 
 //updates motor speed and direction every time the Hall sensors detect rotor movement
@@ -64,17 +62,17 @@ void Hall_EdgeCallback(void)
     uint32_t now  = HAL_GetTick();
     uint8_t step  = Hall_GetStep();
 
-    if (lastEdgeTime != 0){
+    if (lastEdgeTime != 0U){
 
         uint32_t delta = now - lastEdgeTime;
-        if (delta > 0 && delta < HALL_TIMEOUT_MS)
+        if (delta > 0U && delta < HALL_TIMEOUT_MS)
             edgePeriod = delta;
     }
 
     lastEdgeTime = now;
 
     //detect direction ---------
-    if (lastStep != 0 && step != 0){
+    if (lastStep != 0U && step != 0U){
 
         int diff = (int)step - (int)lastStep;
 
@@ -98,7 +96,6 @@ int32_t Hall_GetSpeed(void)
     if (edgePeriod == 0)
         return 0;
 
-    int32_t full_rev_time = edgePeriod * (uint32_t)HALL_EDGES_PER_REV;
     int32_t rpm = (int32_t)(60000 / (full_rev_time)); //calc rev per minute (60000 ms)
 
     return (direction >= 0) ? rpm : -rpm; //check direction

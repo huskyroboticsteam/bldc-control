@@ -18,6 +18,11 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "config.h"
+#include "CANDriver.h"
+#include "hallSensor.h"
+#include "SPI_Driver.h"
+#include "6xDriver.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -50,7 +55,7 @@ UART_HandleTypeDef hlpuart1;
 SPI_HandleTypeDef hspi1;
 DMA_HandleTypeDef hdma_spi1_tx;
 
-TIM_HandleTypeDef htim2;
+TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim4;
 
@@ -67,7 +72,7 @@ CANDevice_t BLDC_CANDevice = {
 };
 
 
-// I instantiate this as an imaginary target for sending CAN messages to TODO: figure out why??
+// I instantiate this as an imaginary target for sending CAN messages to TODO: figure out why?? stole from hayden
 CANDevice_t targetCANDevice = {
 		.peripheralDomain = 0,
 		.powerDomain = 0,
@@ -91,7 +96,7 @@ CANPacket_t txPacket;
 uint32_t heartbeatCounter;
 volatile CANPacket_t heartbeatPacket; //Must be separate packet because it is written during an interrupt.
 
-const char *fwName = "bldc";
+const char *fwName = "bldc1";
 uint16_t revision = 1;
 
 /* USER CODE END PV */
@@ -102,12 +107,12 @@ static void MX_GPIO_Init(void);
 static void MX_DMA_Init(void);
 static void MX_FDCAN1_Init(void);
 static void MX_LPUART1_UART_Init(void);
-static void MX_TIM2_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_TIM4_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_ADC1_Init(void);
 static void MX_ADC4_Init(void);
+static void MX_TIM1_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -149,15 +154,36 @@ int main(void)
   MX_DMA_Init();
   MX_FDCAN1_Init();
   MX_LPUART1_UART_Init();
-  MX_TIM2_Init();
   MX_TIM3_Init();
   MX_TIM4_Init();
   MX_SPI1_Init();
   MX_ADC1_Init();
   MX_ADC4_Init();
+  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
   CANInit(CANHandle, &BLDC_CANDevice);
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); //TODO: fix this later just putting for now
+
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1); //complimentary pwm for 6x mode (generated in 3x mode by driver)
+
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
+
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
+
+  //DRV8323s init ------------
+  DRV8323_Handle_t g_motor = {0};
+
+  g_motor.hspi = &hspi1;
+  g_motor.cs_port = 0; //TODO:what do I have this as...
+  g_motor.cs_pin = 0; //TODO
+  g_motor.en_port = GPIOC;
+  g_motor.en_pin = enable_pin_Pin;
+  g_motor.nfault_port = GPIOC;
+  g_motor.nfault_pin = fault_pin_Pin;
+
+  DRV8323_DefaultConfig(&g_motor, DRV8323_MODE_1PWM, DRV8323_DT_100NS); //text 1x first cus easier :3
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -174,11 +200,62 @@ int main(void)
 
 	  if (can_led_off_time != 0) {
 		  if (current_tick >= can_led_off_time) {
-			  HAL_GPIO_WritePin(GPIOB, CAN_LED_Pin, GPIO_PIN_SET); //TODO: do we have a CAN LED on this board?
+			  //HAL_GPIO_WritePin(GPIOB, CAN_LED_Pin, GPIO_PIN_SET); //TODO: no CAN LED on this board
 			  can_led_off_time = 0;
 		  }
-	  } //TODO: do I just do CAN all in main and branch out from there..? feels wrong :p
+	  }
+	  if(CANPollAndReceive(CANHandle, &rxPacket)){
+		  /* can_led_off_time = HAL_GetTick() + 20;
+		  HAL_GPIO_WritePin(GPIOB, CAN_LED_Pin, GPIO_PIN_RESET); */ //add back one have CAN LED
+		  uint8_t ackReq = rxPacket.command & 0x80;
+		  bool failure = 1;
+
+		  switch(rxPacket.command & 0x7F){
+		  	  case(CAN_COMMAND_ID__VERSION_GET):
+				  txPacket = CANUniversalPacket_FirmwareVersion(BLDC_CANDevice, jetson, fwName, revision);
+		  	  	  failure = CANSend(CANHandle, &txPacket);
+		  	  	  break;
+
+			  case(CAN_COMMAND_ID__BLDC_INPUT_MODE): //
+					//TODO: open/closed loop?
+					CANMotorPacket_BLDC_SetInputMode_Decoded_t inputModePacket = CANMotorPacket_BLDC_SetInputMode_Decode(&rxPacket);
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_INPUT_POSITION)://
+					// TODO: set position
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_INPUT_VELOCITY)://
+					//TODO: set PID speed
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_DIRECT_WRITE):
+					//TODO: what is this used for?
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_DIRECT_READ):
+					//TODO: same as above (is this odrive artifact or useful for driver registers?)
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_DIRECT_READ_RESULT):
+
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_ENCODER_ESTIMATE_GET):
+					//TODO: what does this do again
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_ENCODER_ESTIMATE):
+					//return speed
+					//TODO
+					int32_t speed = Hall_GetSpeed(); //TODO:
+
+				  break;
+			  case(CAN_COMMAND_ID__BLDC_AXIS_STATE):
+					//enable/disable motor
+				  break;
+
+
+			  if(ackReq){
+				  txPacket = CANUniversalPacket_Acknowledge(BLDC_CANDevice, rxPacket.device, failure, rxPacket.command);
+				  CANSend(CANHandle, &txPacket);
+			  }
+	  }
   }
+  /*
   /* USER CODE END 3 */
 }
 
@@ -485,51 +562,82 @@ static void MX_SPI1_Init(void)
 }
 
 /**
-  * @brief TIM2 Initialization Function
+  * @brief TIM1 Initialization Function
   * @param None
   * @retval None
   */
-static void MX_TIM2_Init(void)
+static void MX_TIM1_Init(void)
 {
 
-  /* USER CODE BEGIN TIM2_Init 0 */
+  /* USER CODE BEGIN TIM1_Init 0 */
 
-  /* USER CODE END TIM2_Init 0 */
+  /* USER CODE END TIM1_Init 0 */
 
   TIM_MasterConfigTypeDef sMasterConfig = {0};
   TIM_OC_InitTypeDef sConfigOC = {0};
+  TIM_BreakDeadTimeConfigTypeDef sBreakDeadTimeConfig = {0};
 
-  /* USER CODE BEGIN TIM2_Init 1 */
+  /* USER CODE BEGIN TIM1_Init 1 */
 
-  /* USER CODE END TIM2_Init 1 */
-  htim2.Instance = TIM2;
-  htim2.Init.Prescaler = 0;
-  htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 1024;
-  htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-  htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
-  if (HAL_TIM_PWM_Init(&htim2) != HAL_OK)
+  /* USER CODE END TIM1_Init 1 */
+  htim1.Instance = TIM1;
+  htim1.Init.Prescaler = 0;
+  htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim1.Init.Period = 65535;
+  htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim1.Init.RepetitionCounter = 0;
+  htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_PWM_Init(&htim1) != HAL_OK)
   {
     Error_Handler();
   }
   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterOutputTrigger2 = TIM_TRGO2_RESET;
   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
-  if (HAL_TIMEx_MasterConfigSynchronization(&htim2, &sMasterConfig) != HAL_OK)
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim1, &sMasterConfig) != HAL_OK)
   {
     Error_Handler();
   }
   sConfigOC.OCMode = TIM_OCMODE_PWM1;
   sConfigOC.Pulse = 0;
   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+  sConfigOC.OCNPolarity = TIM_OCNPOLARITY_HIGH;
   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
-  if (HAL_TIM_PWM_ConfigChannel(&htim2, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+  sConfigOC.OCIdleState = TIM_OCIDLESTATE_RESET;
+  sConfigOC.OCNIdleState = TIM_OCNIDLESTATE_RESET;
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN TIM2_Init 2 */
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sBreakDeadTimeConfig.OffStateRunMode = TIM_OSSR_DISABLE;
+  sBreakDeadTimeConfig.OffStateIDLEMode = TIM_OSSI_DISABLE;
+  sBreakDeadTimeConfig.LockLevel = TIM_LOCKLEVEL_OFF;
+  sBreakDeadTimeConfig.DeadTime = 0;
+  sBreakDeadTimeConfig.BreakState = TIM_BREAK_DISABLE;
+  sBreakDeadTimeConfig.BreakPolarity = TIM_BREAKPOLARITY_HIGH;
+  sBreakDeadTimeConfig.BreakFilter = 0;
+  sBreakDeadTimeConfig.BreakAFMode = TIM_BREAK_AFMODE_INPUT;
+  sBreakDeadTimeConfig.Break2State = TIM_BREAK2_DISABLE;
+  sBreakDeadTimeConfig.Break2Polarity = TIM_BREAK2POLARITY_HIGH;
+  sBreakDeadTimeConfig.Break2Filter = 0;
+  sBreakDeadTimeConfig.Break2AFMode = TIM_BREAK_AFMODE_INPUT;
+  sBreakDeadTimeConfig.AutomaticOutput = TIM_AUTOMATICOUTPUT_DISABLE;
+  if (HAL_TIMEx_ConfigBreakDeadTime(&htim1, &sBreakDeadTimeConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM1_Init 2 */
 
-  /* USER CODE END TIM2_Init 2 */
-  HAL_TIM_MspPostInit(&htim2);
+  /* USER CODE END TIM1_Init 2 */
+  HAL_TIM_MspPostInit(&htim1);
 
 }
 
@@ -656,34 +764,34 @@ static void MX_GPIO_Init(void)
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOF_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
+  __HAL_RCC_GPIOF_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, enable_pin_Pin|clk_select_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, nSCS_Pin|enable_pin_Pin|clk_select_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(CAL_GPIO_Port, CAL_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : Hall_A_Pin Hall_B_Pin Hall_C_Pin */
-  GPIO_InitStruct.Pin = Hall_A_Pin|Hall_B_Pin|Hall_C_Pin;
+  /*Configure GPIO pins : nSCS_Pin enable_pin_Pin clk_select_Pin */
+  GPIO_InitStruct.Pin = nSCS_Pin|enable_pin_Pin|clk_select_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : Hall_A_Pin Hall_C_Pin */
+  GPIO_InitStruct.Pin = Hall_A_Pin|Hall_C_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : fault_pin_Pin */
-  GPIO_InitStruct.Pin = fault_pin_Pin;
+  /*Configure GPIO pins : fault_pin_Pin Hall_B_Pin */
+  GPIO_InitStruct.Pin = fault_pin_Pin|Hall_B_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(fault_pin_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : enable_pin_Pin clk_select_Pin */
-  GPIO_InitStruct.Pin = enable_pin_Pin|clk_select_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
   /*Configure GPIO pin : CAL_Pin */

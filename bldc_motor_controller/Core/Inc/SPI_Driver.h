@@ -35,6 +35,8 @@ extern "C" {
 #endif
 
 //#include "stm32f474RETX_hal.h" //make sure to change this to whatever MCU is on the board
+#include "config.h"
+#include "stm32g4xx_hal.h"
 #include <stdint.h>
 #include <stdbool.h>
 

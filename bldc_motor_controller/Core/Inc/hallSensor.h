@@ -13,8 +13,8 @@ extern "C" {
 #endif
 
 #include "stm32g4xx_hal.h"
-
-#define HALL_TIMEOUT_MS 100
+#include "main.h"
+#include "config.h"
 
 uint8_t Hall_ReadRawState(void);
 uint8_t Hall_GetStep(void);

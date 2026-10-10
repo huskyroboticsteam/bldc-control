@@ -22,7 +22,7 @@
   */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "phases.h"
+#include "6xDriver.h"
 
 int32_t dutyCycle = 21250;
 /**
@@ -31,7 +31,7 @@ int32_t dutyCycle = 21250;
   *  			used to prevent the upper and lower mosfets from being open at the same time
   *  -TODO: configure deadtime and inverse pwm in ioc file
   */
-void phases_start(void)
+void phases_start(TIM_HandleTypeDef *htim)
 {
 
 	//this si different for like every motor so will need to figure out phase order... we assumed the following
@@ -56,14 +56,6 @@ void phases_start(void)
   HAL_GPIO_WritePin(GPIOB, C_High_Pin, GPIO_PIN_SET); //CN10 - 28
   */
 
-	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
-
-	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
-
-	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
-	HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
 
     TIM_BreakDeadTimeConfigTypeDef sBDT = {0};
 
@@ -79,7 +71,7 @@ void phases_start(void)
 
 }
 
-void Set_Duty_Cycle(uint32_t new_value){
+void set_duty_cycle(uint32_t new_value){
 	dutyCycle = new_value;
 }
 
@@ -92,7 +84,7 @@ void Set_Duty_Cycle(uint32_t new_value){
   * 							-https://media.monolithicpower.com/document/Brushless_DC_Motor_Fundamentals.pdf
   * 							-(I like page 13, 16, and 17)
   */
-void Phases_Hall(uint8_t step){
+void phases_hall(uint8_t step){
 
       switch(step){
       	  case 0: // 000 (invalid)
