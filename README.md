@@ -40,3 +40,63 @@ hall sensor: Takes hall sensor readings and converts it to an `uint8_t`. Also ca
 SPI driver:
 PID: Calculates PID. Uses speed as input and PWM as output. 
 CAN: 
+
+
+## Pins
+------- To Driver ------------
+
+INHA - PA8  - TIM1_CH1
+INLA - PC13 - TIM1_CH1N
+INHB - PA9  - TIM1_CH2
+INLB - PB14 - TIM1_CH2N
+INHC - PC2  - TIM1_CH3
+INLC - PB9  - TIM1_CH3N
+
+SOA - PB0 - ADC1_IN15 
+SOB - PC0 - ADC1_IN6
+SOC - PC1 - ADC1_IN7
+
+CAL    - PA10 - GPIO_Output
+ENABLE - PC7  - GPIO_Output
+nFAULT - PC6  - GPIO_Input
+
+nSCS    - PC4 - GPIO_Output
+SPI_SCK - PA5 - SPI1_SCK
+SPI_SDO - PA6 - SPI1_MISO
+SPI_SDI - PA7 - SPI1_MOSI
+
+------- ---Hall -----------
+
+HALL_A   - PA0 - TIM5_CH1
+HALL_B   - PA1 - TIM5_CH2
+HALL_C   - PA2 - TIM5_CH3
+TEMP_pin - PC3 - ADC2_IN9
+
+-------    Encoder --------
+
+Encoder_COPI - PC12 - SPI3_MOSI
+Encoder_CIPO - PC11 - SPI3_MISO
+Encoder_CS   - PD2  - GPIO_Output
+Encoder_CLK  - PC10 - SPI3_SCK
+
+------- STM/Misc. ---------
+
+RCC_OSC_IN     - PF0  - RCC_OSC_IN
+SYS_JTCK-SWCLK - PA14 - SYS_JTCK-SWCLK
+SYS_JTMS-SWDIO - PA13 - SYS_JTMS-SWDIO
+
+FDCAN1_TX - PA12 - FDCAN1_TX
+FDCAN1_RX - PA11 - FDCAN1_RX
+
+USART1_RX - PB7  - USART1_RX
+USART1_TX - PB6  - USART1_TX
+
+USART2_RX - PA3  - USART2_RX
+USART2_TX - PB3  - USART2_TX
+
+CAN_LED     - PB11 - GPIO_Output
+ERROR_LED   - PB5  - GPIO_Output
+DEBUG_LED   - PB4  - GPIO_Output
+
+
+
