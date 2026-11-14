@@ -83,9 +83,9 @@ SPI_SDI - PA7 - SPI1_MOSI
 
 **---------- Hall -----------**
 
-HALL_A   - PA0 - TIM5_CH1 \
+HALL_A   - PA2 - TIM5_CH1 \
 HALL_B   - PA1 - TIM5_CH2 \
-HALL_C   - PA2 - TIM5_CH3 \
+HALL_C   - PA0 - TIM5_CH3 \
 TEMP_pin - PC3 - ADC2_IN9 
 
 </td>
