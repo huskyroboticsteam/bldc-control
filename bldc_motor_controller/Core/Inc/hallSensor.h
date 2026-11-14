@@ -16,11 +16,19 @@ extern "C" {
 #include "main.h"
 #include "config.h"
 
+//function prototypes
+void Hall_Init(void);
+
+
 uint8_t Hall_ReadRawState(void);
 uint8_t Hall_GetStep(void);
-uint8_t Hall_IsFault(void);
-void Hall_EdgeCallback(void);
-int32_t Hall_GetSpeed(void);
+uint8_t Hall_IsFault(void); //hall reading 000 or 111
+
+void Hall_EdgeCallback(uint32_t periodTicks);
+
+int32_t Hall_GetSpeedRpm(void);
+int32_t Hall_GetSpeed(void); //6 step, outputs 1-6
+int8_t Hall_GetDirection(void); //motor direction (forward (1) or backwards (-1))
 
 #ifdef __cplusplus
 }

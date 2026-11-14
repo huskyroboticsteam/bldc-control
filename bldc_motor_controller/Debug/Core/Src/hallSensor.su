@@ -1,0 +1,8 @@
+../Core/Src/hallSensor.c:42:6:Hall_Init	16	static
+../Core/Src/hallSensor.c:79:9:Hall_ReadRawState	16	static
+../Core/Src/hallSensor.c:90:9:Hall_GetStep	8	static
+../Core/Src/hallSensor.c:96:9:Hall_IsFault	16	static
+../Core/Src/hallSensor.c:103:6:Hall_EdgeCallback	24	static
+../Core/Src/hallSensor.c:143:8:Hall_GetDirection	4	static
+../Core/Src/hallSensor.c:150:9:Hall_GetSpeedRpm	16	static
+../Core/Src/hallSensor.c:176:9:Hall_GetSpeed	16	static

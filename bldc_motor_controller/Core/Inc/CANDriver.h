@@ -56,7 +56,7 @@ extern "C" {
 #include "hallSensor.h"
 #include "config.h"
 
-void ProcessCAN(CANPacket_t *receivedPacket, CANPacket_t *packetToSend);
+void ProcessCAN(CANPacket_t *receivedPacket);
 uint32_t CAN_GetLastError(void);
 void CAN_ClearError(void);
 

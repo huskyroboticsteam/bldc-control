@@ -1,0 +1,8 @@
+../Core/Src/6xDriver.c:63:17:timer_clk_get	2
+../Core/Src/6xDriver.c:74:16:deadtime_decode	3
+../Core/Src/6xDriver.c:98:13:apply	4
+../Core/Src/6xDriver.c:138:6:Phases_Init	1
+../Core/Src/6xDriver.c:167:6:Phases_Float	1
+../Core/Src/6xDriver.c:181:6:Phases_Step	3
+../Core/Src/6xDriver.c:210:6:Phases_Hall	4
+../Core/Src/6xDriver.c:230:6:Phases_Brake	1

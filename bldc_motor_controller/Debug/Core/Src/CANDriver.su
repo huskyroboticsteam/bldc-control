@@ -1,1 +1,4 @@
-../Core/Src/CANDriver.c:49:6:ProcessCAN	32	static
+../Libraries/CAN26/Packets/Universal.h:50:27:CANUniversalPacket_Acknowledge	40	static
+../Libraries/CAN26/Packets/Universal.h:84:27:CANUniversalPacket_FirmwareVersion	48	static
+../Libraries/CAN26/Packets/DecodeMotor.h:110:1:CANMotorPacket_BLDC_SetInputVelocity_Decode	40	static
+../Core/Src/CANDriver.c:26:6:ProcessCAN	88	static

@@ -46,7 +46,9 @@ Core/Src/CANDriver.o: ../Core/Src/CANDriver.c ../Core/Inc/CANDriver.h \
  ../Libraries/CAN26/Packets/DecodePeripheral.h \
  ../Libraries/CAN26/Packets/Power.h \
  ../Libraries/CAN26/Packets/DecodePower.h ../Core/Inc/hallSensor.h \
- ../Core/Inc/main.h ../Core/Inc/config.h ../Core/Inc/SPI_Driver.h
+ ../Core/Inc/main.h ../Core/Inc/config.h ../Core/Inc/SPI_Driver.h \
+ ../Core/Inc/CANDriver.h ../Core/Inc/6xDriver.h ../Core/Inc/ma600.h \
+ ../Core/Inc/motorLoop.h ../Core/Inc/motorLoop.h ../Core/Inc/config.h
 ../Core/Inc/CANDriver.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h:
 ../Core/Inc/stm32g4xx_hal_conf.h:
@@ -101,3 +103,9 @@ Core/Src/CANDriver.o: ../Core/Src/CANDriver.c ../Core/Inc/CANDriver.h \
 ../Core/Inc/main.h:
 ../Core/Inc/config.h:
 ../Core/Inc/SPI_Driver.h:
+../Core/Inc/CANDriver.h:
+../Core/Inc/6xDriver.h:
+../Core/Inc/ma600.h:
+../Core/Inc/motorLoop.h:
+../Core/Inc/motorLoop.h:
+../Core/Inc/config.h:

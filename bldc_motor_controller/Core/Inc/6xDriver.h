@@ -12,15 +12,19 @@
 #include "config.h"
 #include "main.h"
 
-void phases_start(TIM_HandleTypeDef *htim);
-void Set_Duty_Cycle(uint32_t new_value);
-void Phases_Hall(uint8_t step);
+//init timers and such
+void Phases_Init(TIM_HandleTypeDef *htim);
 
-void AH_BL(void);
-void AH_CL(void);
-void BH_CL(void);
-void BH_AL(void);
-void CH_AL(void);
-void CH_BL(void);
+//set all coils to floating
+void Phases_Float(void);
+
+//set all coils to low
+void Phases_Brake(void);
+
+//take in hall and find next step
+void Phases_Hall(uint8_t hallStep, int8_t dir, float duty);
+
+//drive step based on index
+void Phases_Step(uint8_t idx, float duty);
 
 #endif /* INC_6XDRIVER_H_ */

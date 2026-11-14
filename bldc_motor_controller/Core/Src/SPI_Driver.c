@@ -6,17 +6,7 @@
  * @brief   DRV8323 Three-Phase Gate Driver Implementation (SPI, STM32 HAL)
  *
  * Usage — This is file that interacts with the DRV8323 driver, main communication protocol is SPI
- *
- *   DRV8323_Handle_t motor;
- *
- *   // Motor — 6-PWM mode
- *   motor.hspi       = &hspi;
- *   motor.cs_port    = GPIOA;  motor.cs_pin    = GPIO_PIN_4;
- *   motor.en_port    = GPIOB;  motor.en_pin    = GPIO_PIN_0;
- *   motor.nfault_port= GPIOB;  motor.nfault_pin= GPIO_PIN_1;
- *   motor.motor_id   = 1;
- *   DRV8323_DefaultConfig(&motor, DRV8323_MODE_6PWM, DRV8323_DT_100NS);
- *   DRV8323_Init(&motor);
+
  */
 #include "SPI_Driver.h"
 
@@ -406,60 +396,3 @@ bool DRV8323_IsFaulted(DRV8323_Handle_t *hdrv)
     if (!hdrv || !hdrv->nfault_port) return false;
     return (HAL_GPIO_ReadPin(hdrv->nfault_port, hdrv->nfault_pin) == GPIO_PIN_RESET);
 }
-
-
-
-
-
-/* ----------------------------
- * Example
- * shown here as reference only
- *
- * #ifdef EXAMPLE_USAGE
- *
- * extern SPI_HandleTypeDef hspi1;
- *
- * DRV8323_Handle_t g_motor[3];
- *
- * void Motor_InitAll(void)
- * {
- *     // --- Motor 0: 6-PWM for FOC, 100 ns dead-time ---
- *     g_motor[0].hspi        = &hspi1;
- *     g_motor[0].cs_port     = GPIOA;  g_motor[0].cs_pin     = GPIO_PIN_4;
- *     g_motor[0].en_port     = GPIOB;  g_motor[0].en_pin     = GPIO_PIN_0;
- *     g_motor[0].nfault_port = GPIOB;  g_motor[0].nfault_pin = GPIO_PIN_1;
- *     g_motor[0].motor_id    = 0;
- *     DRV8323_DefaultConfig(&g_motor[0], DRV8323_MODE_6PWM, DRV8323_DT_100NS);
- *     DRV8323_Init(&g_motor[0]);
- *
- *     // --- Motor 1: 3-PWM for trapezoidal BLDC ---
- *     g_motor[1].hspi        = &hspi1;
- *     g_motor[1].cs_port     = GPIOA;  g_motor[1].cs_pin     = GPIO_PIN_5;
- *     g_motor[1].en_port     = GPIOB;  g_motor[1].en_pin     = GPIO_PIN_2;
- *     g_motor[1].nfault_port = NULL;
- *     g_motor[1].motor_id    = 1;
- *     DRV8323_DefaultConfig(&g_motor[1], DRV8323_MODE_3PWM, DRV8323_DT_100NS);
- *     DRV8323_Init(&g_motor[1]);
- *
- *     // --- Motor 2: 1-PWM simple speed control ---
- *     g_motor[2].hspi        = &hspi1;
- *     g_motor[2].cs_port     = GPIOA;  g_motor[2].cs_pin     = GPIO_PIN_6;
- *     g_motor[2].en_port     = GPIOB;  g_motor[2].en_pin     = GPIO_PIN_3;
- *     g_motor[2].nfault_port = GPIOB;  g_motor[2].nfault_pin = GPIO_PIN_4;
- *     g_motor[2].motor_id    = 2;
- *     DRV8323_DefaultConfig(&g_motor[2], DRV8323_MODE_1PWM, DRV8323_DT_200NS);
- *     DRV8323_Init(&g_motor[2]);
- * }
- *
- * void Motor_FaultCheck(void)
- * {
- *     for (int i = 0; i < 3; i++) {
- *         if (DRV8323_IsFaulted(&g_motor[i])) {
- *             DRV8323_ReadStatus(&g_motor[i]);
- *             // Log g_motor[i].status_fault ...
- *             DRV8323_ClearFaults(&g_motor[i]);
- *         }
- *     }
- * }
- * #endif // EXAMPLE_USAGE
- * ========================================================================= */

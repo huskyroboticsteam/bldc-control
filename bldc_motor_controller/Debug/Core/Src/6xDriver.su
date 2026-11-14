@@ -1,0 +1,8 @@
+../Core/Src/6xDriver.c:63:17:timer_clk_get	16	static
+../Core/Src/6xDriver.c:74:16:deadtime_decode	48	static
+../Core/Src/6xDriver.c:98:13:apply	48	static,ignoring_inline_asm
+../Core/Src/6xDriver.c:138:6:Phases_Init	32	static
+../Core/Src/6xDriver.c:167:6:Phases_Float	16	static
+../Core/Src/6xDriver.c:181:6:Phases_Step	32	static
+../Core/Src/6xDriver.c:210:6:Phases_Hall	24	static
+../Core/Src/6xDriver.c:230:6:Phases_Brake	16	static

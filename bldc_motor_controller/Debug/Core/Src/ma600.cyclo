@@ -1,0 +1,6 @@
+../Core/Src/ma600.c:66:13:transfer	10
+../Core/Src/ma600.c:106:6:Ma600_Init	1
+../Core/Src/ma600.c:118:6:Ma600_Update	3
+../Core/Src/ma600.c:131:10:Ma600_GetRaw	1
+../Core/Src/ma600.c:136:10:Ma600_GetReadFailures	1
+../Core/Src/ma600.c:146:7:Ma600_UpdateSpeed	2
