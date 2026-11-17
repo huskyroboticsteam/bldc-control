@@ -1,6 +1,7 @@
 <h1 align="center"> BLDC Board </h1>
+<p align="center">
 <img width="695" height="153" alt="image" src="https://github.com/user-attachments/assets/4dc5cb30-ad0f-4526-b145-1987ea8545cc" />
-
+</p>
 
 ## BLDC Motor Overview
 A brushless DC (BLDC) motor consists of a permanent magnet in the center that rotates and coils that surround the permanent magnet. In order
