@@ -1,4 +1,5 @@
 <h1 align="center"> BLDC Board </h1>
+<img width="695" height="153" alt="image" src="https://github.com/user-attachments/assets/4dc5cb30-ad0f-4526-b145-1987ea8545cc" />
 
 
 ## BLDC Motor Overview
